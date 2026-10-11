@@ -22,3 +22,5 @@ logs
 
 app/src/main/java/discord/debug/PlayerQueueDebugEndpoint.java
 app/src/main/java/discord/debug/LavalinkDebugEndpoint.java
+
+app/src/main/java/discord/commands/fun

@@ -6,9 +6,10 @@ import java.util.function.Consumer;
 
 import discord.audioPlayer.TrackLoader;
 import discord.audioPlayer.TrackScheduler;
+import net.dv8tion.jda.api.entities.Guild;
 
 public class CommandContext {
-    private final long guildId;
+    private final Guild guild;
     private final TrackScheduler trackScheduler;
     private final TrackLoader trackLoader;
     private final List<String> positionalArgs;
@@ -17,10 +18,10 @@ public class CommandContext {
     private final Consumer<String> onError;
     private final Consumer<Object> replyData;
 
-    public CommandContext(long guildId, TrackScheduler trackScheduler, TrackLoader trackLoader,
+    public CommandContext(Guild guild, TrackScheduler trackScheduler, TrackLoader trackLoader,
             List<String> positionalArgs, Map<String, String> namedArgs, Consumer<String> reply,
             Consumer<String> onError, Consumer<Object> replyData) {
-        this.guildId = guildId;
+        this.guild = guild;
         this.trackScheduler = trackScheduler;
         this.trackLoader = trackLoader;
         this.positionalArgs = positionalArgs;
@@ -30,8 +31,12 @@ public class CommandContext {
         this.replyData = replyData;
     }
 
+    public Guild guild() {
+        return guild;
+    }
+
     public long guildId() {
-        return guildId;
+        return guild.getIdLong();
     }
 
     public TrackScheduler trackScheduler() {

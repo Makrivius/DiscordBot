@@ -12,8 +12,7 @@ public class ArgParser {
     public ArgParser(String[] args) {
         for (String arg : args) {
             if (arg.startsWith("--")) {
-                arg.toLowerCase();
-                String body = arg.substring(2);
+                String body = arg.substring(2).toLowerCase();
                 int eq = body.indexOf('=');
                 if (eq >= 0) {
                     named.put(body.substring(0, eq).toLowerCase(), body.substring(eq + 1));

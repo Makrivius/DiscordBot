@@ -118,8 +118,8 @@ public class PlayerWebSocketHandler extends TextWebSocketHandler {
             log.warn("Unknown command received: '{}' (guild {})", actionName, guildId);
             return;
         }
-        CommandContext ctx = new CommandContext(guildId, sessions.getScheduler(guildId), sessions.getLoader(guildId),
-                java.util.List.of(), named, msg -> {
+        CommandContext ctx = new CommandContext(jda.getGuildById(guildId), sessions.getScheduler(guildId),
+                sessions.getLoader(guildId), java.util.List.of(), named, msg -> {
                 }, err -> {
                     log.error("WS command error: {}", err);
                 }, payload -> {

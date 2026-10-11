@@ -27,6 +27,7 @@ public class TrackScheduler {
     private final ScheduledExecutorService retryExecutor;
     private final List<TrackInterface> queue = new ArrayList<>();
 
+    private boolean shuffle = false;
     private String repeatMode = "off";
     private int currentIndex = -1;
 
@@ -67,8 +68,13 @@ public class TrackScheduler {
         return player.isPaused();
     }
 
-    public boolean isShuffle() {
-        return snapshot().shuffle();
+    public synchronized boolean isShuffle() {
+        return shuffle;
+    }
+
+    public synchronized void toggleShuffle() {
+        shuffle = !shuffle;
+        broadcast();
     }
 
     public String getRepeatMode() {
@@ -126,10 +132,6 @@ public class TrackScheduler {
 
     public synchronized void next() {
         advance();
-    }
-
-    public synchronized void toggleShuffle() {
-        broadcast();
     }
 
     public synchronized void cycleRepeat() {

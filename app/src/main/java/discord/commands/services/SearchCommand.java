@@ -1,9 +1,11 @@
-package discord.commands;
+package discord.commands.services;
 
 import org.springframework.stereotype.Component;
 
 import discord.audioPlayer.PlayerStateDTO.SearchResultDTO;
 import discord.audioPlayer.search.SearchHit;
+import discord.commands.Command;
+import discord.commands.CommandContext;
 import discord.services.SearchService;
 import discord.util.ThumbnailUtil;
 

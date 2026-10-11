@@ -6,6 +6,7 @@ import org.slf4j.LoggerFactory;
 import discord.guild.SessionRegistry;
 import discord.guild.VoiceConnector;
 import discord.util.ArgParser;
+import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 
@@ -37,7 +38,7 @@ public class DiscordCommandDispatcher {
         if (command == null)
             return;
 
-        if (requiresVoice(cmdName)) {
+        if (command.requiresVoice()) {
             Member member = event.getMember();
             if (member == null || !voiceConnector.ensureConnected(event.getGuild(), member.getIdLong())) {
                 event.getChannel().sendMessage("Join a voice channel first").queue();
@@ -45,9 +46,9 @@ public class DiscordCommandDispatcher {
             }
         }
         ArgParser parsed = new ArgParser(java.util.Arrays.copyOfRange(parts, 1, parts.length));
-        long guildId = event.getGuild().getIdLong();
-        CommandContext ctx = new CommandContext(guildId, sessions.getScheduler(guildId), sessions.getLoader(guildId),
-                parsed.positional(), parsed.named(),
+        Guild guild = event.getGuild();
+        CommandContext ctx = new CommandContext(guild, sessions.getScheduler(guild.getIdLong()),
+                sessions.getLoader(guild.getIdLong()), parsed.positional(), parsed.named(),
                 (String msg) -> event.getChannel().sendMessage(java.util.Objects.requireNonNull(msg)).queue(),
                 (String err) -> event.getChannel().sendMessage(java.util.Objects.requireNonNull(err)).queue(),
                 (Object payload) -> {
@@ -63,9 +64,5 @@ public class DiscordCommandDispatcher {
             log.error("Command '{}' threw an exception", cmdName, e);
             event.getChannel().sendMessage("Something went wrong with a command").queue();
         }
-    }
-
-    private boolean requiresVoice(String cmdName) {
-        return true;
     }
 }
