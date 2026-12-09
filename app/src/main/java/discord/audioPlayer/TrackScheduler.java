@@ -253,7 +253,7 @@ public class TrackScheduler {
                     log.error("Giving up on index {} after {} attempts", i, attempt);
                     return;
                 }
-                retryExecutor.schedule(() -> playIndexWithRetry(i, attempt + 1), 1500, TimeUnit.MILLISECONDS);
+                retryExecutor.schedule(() -> playIndexWithRetry(i, attempt + 1), 3000, TimeUnit.MILLISECONDS);
             }
             case FAILED -> log.error("Play failed for index {}", i);
             }

@@ -26,6 +26,8 @@
     <logger name="net.dv8tion.jda" level="WARN"/>
     <logger name="com.sedmelluq.discord.lavaplayer" level="WARN"/>
     <logger name="dev.lavalink.youtube.http.YoutubeOauth2Handler" level="INFO"/>
+    <logger name="dev.arbjerg.lavalink.client" level="DEBUG"/>
+    <logger name="net.dv8tion.jda.api.audio" level="DEBUG"/>
 
     <!-- Root Logging Rule -->
     <root level="INFO">

@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 
 import dev.arbjerg.lavalink.client.LavalinkClient;
 import dev.arbjerg.lavalink.client.NodeOptions;
+import dev.arbjerg.lavalink.client.event.EmittedEvent;
 import dev.arbjerg.lavalink.client.event.ReadyEvent;
 import dev.arbjerg.lavalink.client.event.WebSocketClosedEvent;
 
@@ -18,6 +19,7 @@ public class NodeHealthChecker {
         client.on(WebSocketClosedEvent.class).subscribe(event -> log.warn(
                 "Node '{}' websocket closed for guild {} (code={}, reason={}, byRemote={})", event.getNode().getName(),
                 event.getGuildId(), event.getCode(), event.getCode(), event.getReason(), event.getByRemote()));
+        client.on(EmittedEvent.class).subscribe(e -> log.info("LL event: {}", e));
 
         for (NodeCandidate c : NodeCandidate.CANDIDATES) {
             try {

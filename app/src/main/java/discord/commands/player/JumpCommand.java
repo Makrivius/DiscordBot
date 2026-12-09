@@ -18,6 +18,7 @@ public class JumpCommand implements Command {
             int index = Integer.parseInt(ctx.named("index"));
             if (index < 0) {
                 ctx.error("Jump index is below zero");
+                return;
             }
             ctx.trackScheduler().jumpTo(index);
         } catch (Exception e) {
