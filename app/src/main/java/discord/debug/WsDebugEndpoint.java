@@ -1,28 +1,31 @@
 package discord.debug;
 
-import java.util.Map;
-
+import java.util.Collection;
 import org.springframework.boot.actuate.endpoint.annotation.Endpoint;
 import org.springframework.boot.actuate.endpoint.annotation.ReadOperation;
+import org.springframework.boot.actuate.endpoint.annotation.Selector;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
-import discord.ws.PlayerWebSocketHandler;
+import discord.ws.WsEventLog;
 
 @Component
 @Profile("dev")
 @Endpoint(id = "ws")
 public class WsDebugEndpoint {
-    private final PlayerWebSocketHandler handler;
+    private final WsEventLog log;
 
-    public WsDebugEndpoint(PlayerWebSocketHandler handler) {
-        this.handler = handler;
+    public WsDebugEndpoint(WsEventLog log) {
+        this.log = log;
     }
 
-    // ctor...
-    // @ReadOperation
-    // public Map<String, Object> state() {
-    // return Map.of("sessionToGuild", handler.debugSessions(), // add small getter
-    // "listeners", handler.debugListenerCount());
-    // }
+    @ReadOperation
+    public Collection<WsEventLog.Info> sessions() {
+        return log.active();
+    }
+
+    @ReadOperation
+    public Collection<WsEventLog.Event> session(@Selector String id) {
+        return log.history(id);
+    }
 }

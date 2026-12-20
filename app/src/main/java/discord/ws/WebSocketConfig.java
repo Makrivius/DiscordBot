@@ -20,6 +20,7 @@ public class WebSocketConfig implements WebSocketConfigurer {
 
     @Override
     public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
-        registry.addHandler(handler, "/ws").setAllowedOrigins(String.format("https://%s.discordsays.com", clientId));
+        registry.addHandler(handler, "/ws").setAllowedOrigins("http://localhost:3000",
+                String.format("https://%s.discordsays.com", clientId));
     }
 }

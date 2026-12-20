@@ -43,22 +43,23 @@ public class PlayerWebSocketHandler extends TextWebSocketHandler {
     private final VoiceConnector voiceConnector;
     private final AuthService authService;
     private final GuildAccessService guildAccessService;
+    private final WsEventLog eventLog;
 
     private final Map<String, Long> sessionToGuild = new ConcurrentHashMap<>();
     private final Map<String, Consumer<PlayerStateDTO>> listeners = new ConcurrentHashMap<>();
     private final Map<String, ScheduledFuture<?>> helloTimeouts = new ConcurrentHashMap<>();
     private final Map<String, ScheduledFuture<?>> schedulerTasks = new ConcurrentHashMap<>();
-
     private final ScheduledExecutorService pingScheduler = Executors.newSingleThreadScheduledExecutor();
 
     public PlayerWebSocketHandler(SessionRegistry sessions, CommandRegistry registry, JDA jda, AuthService authService,
-            GuildAccessService guildAccessService) {
+            GuildAccessService guildAccessService, WsEventLog eventLog, VoiceConnector voiceConnector) {
         this.sessions = sessions;
         this.registry = registry;
         this.jda = jda;
         this.authService = authService;
         this.guildAccessService = guildAccessService;
-        this.voiceConnector = new VoiceConnector(sessions);
+        this.eventLog = eventLog;
+        this.voiceConnector = voiceConnector;
     }
 
     @Override
@@ -73,6 +74,7 @@ public class PlayerWebSocketHandler extends TextWebSocketHandler {
                 log.warn("Ping failed", e);
             }
         }, 10, 10, TimeUnit.SECONDS));
+        eventLog.opened(session.getId());
     }
 
     @Override
@@ -116,6 +118,7 @@ public class PlayerWebSocketHandler extends TextWebSocketHandler {
         } catch (Exception e) {
             log.error("Action failed", e);
         }
+        eventLog.record(session.getId(), "IN", message.getPayload());
     }
 
     @Override
@@ -129,6 +132,7 @@ public class PlayerWebSocketHandler extends TextWebSocketHandler {
         ScheduledFuture<?> ping = schedulerTasks.remove(session.getId());
         if (ping != null)
             ping.cancel(false);
+        eventLog.closed(session.getId());
     }
 
     private void handleHello(WebSocketSession session, JsonObject json) {
@@ -149,6 +153,8 @@ public class PlayerWebSocketHandler extends TextWebSocketHandler {
             session.getAttributes().put("userId", user.get().id());
             sessionToGuild.put(session.getId(), guildId);
 
+            eventLog.identified(session.getId(), guildId, user.get().id());
+
             TrackScheduler manager = sessions.getScheduler(guildId);
             Consumer<PlayerStateDTO> listener = state -> sendQuietly(session, gson.toJson(state));
             listeners.put(session.getId(), listener);
@@ -156,6 +162,7 @@ public class PlayerWebSocketHandler extends TextWebSocketHandler {
 
             voiceConnector.ensureConnected(jda.getGuildById(guildId), user.get().id());
             sendQuietly(session, gson.toJson(manager.snapshot()));
+
         } catch (Exception e) {
             closeQuietly(session);
             log.error("Exception on 'hello' handle: {}", e.getMessage());
@@ -173,6 +180,7 @@ public class PlayerWebSocketHandler extends TextWebSocketHandler {
         try {
             if (session.isOpen()) {
                 session.sendMessage(new TextMessage(text));
+                eventLog.record(session.getId(), "OUT", text);
             }
         } catch (Exception e) {
             log.warn("Failed to send WS message", e);
